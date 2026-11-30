@@ -98,7 +98,35 @@
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .banner{background:#33270F;color:#F3C87A;border-color:#5A4318;} }
   :root[data-theme="dark"] .banner{background:#33270F;color:#F3C87A;border-color:#5A4318;}
   .syncstatus{text-align:center;font-size:12px;color:var(--ink-soft);margin-top:10px;min-height:16px;}
-  .linkrow{display:flex;justify-content:center;gap:18px;margin-top:14px;}
+  .due{font-size:11.5px;font-weight:600;}
+  .due.late{color:#D9483A;} .due.soon{color:#D98A1F;} .due.ok{color:var(--ink-soft);font-weight:400;}
+  .toast.act{pointer-events:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;}
+  .toast button{background:none;border:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0 4px;}
+  .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  .tile{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px;cursor:pointer;font-family:inherit;color:inherit;transition:transform .12s ease}
+  .tile:active{transform:scale(.97)}
+  .trow{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+  .tn{font-weight:600;font-size:15px}.ta{font-size:14px;font-weight:600}.ts{font-size:12px;color:var(--ink-soft)}
+  .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+  .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+  .tag.late{background:rgba(217,72,58,.14);color:#D9483A}.tag.soon{background:rgba(217,138,31,.16);color:#C77A12}.tag.done{background:var(--paid-soft);color:var(--paid)}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 0;font-size:14px;font-weight:600}.sec span{font-size:12.5px;font-weight:400;color:var(--ink-soft)}
+  .pcard{margin-top:16px;background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px 12px}
+  .ph{font-size:14px;font-weight:600;padding:8px 0}
+  .prow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;font-family:inherit;color:inherit;text-align:left;cursor:pointer}
+  .pn{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+  .pm{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}.why{font-size:12px;color:var(--ink-soft)}.pa{font-size:13px;font-weight:600}
+  .pnote{font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+  .backbtn{background:none;border:0;color:var(--accent);font-weight:600;font-size:14px;font-family:inherit;min-height:44px;cursor:pointer;padding:0}
+  .gcard{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin:2px 0 14px}
+  .gh{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700}.gtot{font-size:30px;font-weight:600;margin:8px 0 10px}
+  .gs{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-top:8px}.gs b{color:var(--ink)}
+  .adv{display:block;width:100%;text-align:left;background:var(--accent-soft);border:0;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);cursor:pointer}
+  .adv b{font-family:'IBM Plex Mono',monospace}.adv .warn{color:#D9483A;font-weight:600}.adv small{display:block;color:var(--ink-soft);font-size:11.5px;margin-top:4px}
+  .gadd{width:100%;margin-top:14px;flex:none}
+  .chkrow{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}.chkrow input{width:auto}
+  .warnv{color:#C77A12}.highv{color:#D9483A}
+  .linkrow{flex-wrap:wrap;display:flex;justify-content:center;gap:18px;margin-top:14px;}
   .linkbtn{background:none;border:none;color:var(--ink-soft);font-size:12.5px;
     text-decoration:underline;font-family:inherit;cursor:pointer;padding:4px;}
   .backup-ta{width:100%;min-height:120px;border-radius:9px;border:1px solid var(--line);
@@ -119,13 +147,14 @@
 <body>
 <div class="wrap">
   <div class="banner" id="syncBanner"></div>
-  <div class="cover">
+  <div class="cover" id="cover">
     <div class="month" id="monthLabel"></div>
     <div class="total" id="totalAmt">฿0.00</div>
     <div class="totallabel">ยอดรวมที่ต้องจ่ายเดือนนี้</div>
     <div class="stats">
       <div>จ่ายแล้ว<b id="paidCount">0/0</b></div>
       <div>คงเหลือ<b id="remainAmt">฿0.00</b></div>
+      <div id="ratioStat" style="display:none">ภาระ/รายได้<b id="ratioVal">0%</b></div>
     </div>
     <div class="actions">
       <button class="btn btn-add" id="btnAdd">+ เพิ่มรายการ</button>
@@ -135,6 +164,7 @@
       <button class="linkbtn" id="btnBackup">สำรอง / กู้คืนข้อมูล</button>
       <button class="linkbtn" id="btnHistory">ประวัติรอบเดือน</button>
       <button class="linkbtn" id="btnSyncSettings">ซิงก์ GitHub</button>
+      <button class="linkbtn" id="btnFin">การเงิน</button>
     </div>
     <div class="syncstatus" id="syncStatus"></div>
   </div>
@@ -154,11 +184,27 @@
       <div><label>งวดปัจจุบัน (ถ้ามี)</label><input id="fCurrent" type="number" inputmode="numeric"></div>
       <div><label>งวดทั้งหมด (ถ้ามี)</label><input id="fTotal" type="number" inputmode="numeric"></div>
     </div>
+    <div class="field"><label>ครบกำหนดวันที่ของเดือน (ถ้ามี)</label><input id="fDue" type="number" inputmode="numeric" min="1" max="31" placeholder="เช่น 5"></div>
     <div class="field"><label>โน้ต (ถ้ามี)</label><input id="fNote" placeholder="เช่น ครบกำหนดวันที่ 5"></div>
+    <label class="chkrow"><input type="checkbox" id="fMust"> บิลจำเป็น (น้ำ ไฟ ประกัน ฯลฯ) ใช้จัดลำดับ "ควรจ่ายก่อน"</label>
     <div class="actions">
       <button class="btn btn-del" id="btnDel" style="display:none">ลบ</button>
+      <button class="btn btn-close" id="btnDup" style="display:none">ทำซ้ำ</button>
       <button class="btn btn-save" id="btnSave">บันทึก</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="finBg">
+  <div class="sheet">
+    <h3>ตั้งค่าการเงิน<button type="button" id="btnFinClose">×</button></h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-6px;">เก็บในเครื่องนี้เท่านั้น ไม่ส่งขึ้น GitHub</p>
+    <div class="field"><label>เงินที่มีตอนนี้ (บาท)</label><input id="fFinCash" type="number" inputmode="decimal"></div>
+    <div class="field"><label>เงินสำรองที่อยากเหลือไว้ (บาท)</label><input id="fFinBuffer" type="number" inputmode="decimal"></div>
+    <div class="field"><label>รายได้ต่อเดือน (บาท) เกณฑ์ภาระต่อรายได้ที่มักใช้กันราว 40%</label><input id="fFinIncome" type="number" inputmode="decimal"></div>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin:14px 0 6px;">บัตรเครดิต: ยอดเต็ม / ขั้นต่ำ ของรอบบิลนี้ (ใส่เฉพาะกลุ่มที่เป็นบัตร)</p>
+    <div id="finCards"></div>
+    <div class="actions"><button class="btn btn-save" id="btnFinSave">บันทึก</button></div>
   </div>
 </div>
 
@@ -219,40 +265,111 @@ let updatedAt = Number(localStorage.getItem(UKEY)||0);
 function saveLocal(){ localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(UKEY, String(updatedAt)); }
 function save(){ updatedAt=Date.now(); saveLocal(); scheduleSync(); }
 
+const FKEY='passbook_finance_v1';
+let fin=JSON.parse(localStorage.getItem(FKEY)||'{}'); fin.cards=fin.cards||{};
+let view=null, presetGroup='';
+const esc=s=>escapeHtml(s);
+const sum=l=>l.reduce((s,i)=>s+Number(i.amount||0),0);
+const FOLDER='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>';
+function groupMap(){ const g={}; items.forEach(i=>{ const k=i.group||'ทั่วไป'; (g[k]=g[k]||[]).push(i); }); return g; }
+function dueDays(i){
+  if(!i.due) return null;
+  const t=new Date(), y=t.getFullYear(), m=t.getMonth(), today=new Date(y,m,t.getDate());
+  const at=mm=>new Date(y,mm,Math.min(i.due,new Date(y,mm+1,0).getDate()));
+  let d=Math.round((at(m)-today)/864e5);
+  if(d<-7) d=Math.round((at(m+1)-today)/864e5);
+  return d;
+}
+function prio(){
+  return items.filter(i=>!i.paid).map(i=>{
+    let s=0; const why=[], d=dueDays(i);
+    if(i.carry){ s+=100; why.push('ค้างจากเดือนก่อน'); }
+    if(d!==null){ if(d<0){ s+=80; why.push('เลยกำหนด '+(-d)+' วัน'); } else if(d<=3){ s+=60; why.push(d?'ครบกำหนดใน '+d+' วัน':'ครบกำหนดวันนี้'); } else if(d<=7){ s+=30; why.push('ครบกำหนดใน '+d+' วัน'); } }
+    if(i.must){ s+=40; why.push('บิลจำเป็น'); }
+    if(i.total && i.total-(i.current||0)<=1){ s+=15; why.push('ผ่อนใกล้จบ'); }
+    return {i,s,why};
+  }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,3);
+}
+function tagFor(l){
+  const un=l.filter(i=>!i.paid); if(!un.length) return '<span class="tag done">ครบแล้ว</span>';
+  const late=un.filter(i=>i.carry||(dueDays(i)!==null&&dueDays(i)<0)).length;
+  if(late) return `<span class="tag late">ค้าง ${late}</span>`;
+  const ds=un.map(dueDays).filter(d=>d!==null&&d<=3);
+  if(ds.length){ const d=Math.min(...ds); return `<span class="tag soon">${d?'อีก '+d+' วัน':'วันนี้'}</span>`; }
+  return '';
+}
+function rowHtml(i){
+  const badge=i.total?`<span class="badge">${i.current||0}/${i.total}</span>`:'';
+  return `<div class="row ${i.paid?'ispaid':''}">
+    <button class="chk ${i.paid?'on':''}" data-toggle="${i.id}" aria-label="จ่ายแล้ว"></button>
+    <div class="rowmain"><div class="name">${esc(i.name)} ${badge}</div>${metaLine(i)}</div>
+    <div class="amount">${baht(i.amount)}</div>
+    <button class="edit" data-edit="${i.id}" aria-label="แก้ไข">✎</button></div>`;
+}
+function othersDue(g){
+  const m={}; items.forEach(i=>{ const k=i.group||'ทั่วไป'; if(k!==g&&!i.paid) (m[k]=m[k]||[]).push(i); });
+  return Object.keys(m).reduce((s,k)=>{ const cm=+(fin.cards[k]||{}).min||0; return s+(cm||sum(m[k])); },0);
+}
+function advisorHtml(g){
+  const c=fin.cards[g]||{}, full=+c.full||0, min=+c.min||0, cash=+fin.cash||0, buf=+fin.buffer||0;
+  if(!full&&!min) return '<button class="adv" data-fin>ตัวช่วยจ่ายบัตร: ใส่ยอดเต็ม/ขั้นต่ำของกลุ่มนี้ เพื่อดูว่าควรจ่ายเท่าไหร่ ›</button>';
+  if(!cash) return '<button class="adv" data-fin>ตัวช่วยจ่ายบัตร: ใส่ "เงินที่มีตอนนี้" ก่อน ›</button>';
+  const room=Math.floor(cash-buf-othersDue(g)); let L=[];
+  L.push(`หลังกันเงินสำรองและบิลกลุ่มอื่น เหลือจ่ายได้ <b>${baht(Math.max(room,0))}</b>`);
+  if(min&&room<min) L.push(`<span class="warn">ยังไม่พอจ่ายขั้นต่ำ ${baht(min)} (ขาด ${baht(min-room)})</span>`);
+  else if(full&&room>=full) L.push(`จ่ายเต็มยอด <b>${baht(full)}</b> ได้ และยังเหลือ ${baht(room-full)}`);
+  else { L.push(`แนะนำจ่ายได้ถึง <b>${baht(room)}</b>`+(min?` (ขั้นต่ำ ${baht(min)} + เพิ่มได้ ${baht(room-min)})`:'')); if(full) L.push(`ยอดที่เหลือหลังจ่าย ${baht(full-room)}`); }
+  if(full&&min) L.push(`<small>จ่ายแค่ขั้นต่ำ ${baht(min)} จะเหลือยอดค้าง ${baht(full-min)} ซึ่งมักมีดอกเบี้ย (เช็คเงื่อนไขกับบัตรของคุณ) · เป็นการคำนวณทั่วไป ไม่ใช่คำแนะนำการเงินเฉพาะตัว</small>`);
+  return `<button class="adv" data-fin>${L.join('<br>')}</button>`;
+}
+function groupPage(g,l){
+  const paid=l.filter(i=>i.paid).length, pct=Math.round(paid/l.length*100);
+  return `<button class="backbtn" data-back>‹ กลุ่มทั้งหมด</button>
+  <div class="gcard"><div class="gh">${FOLDER}<span>${esc(g)}</span></div><div class="mono gtot">${baht(sum(l))}</div><div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="gs"><span>จ่ายแล้ว ${paid}/${l.length}</span><span>คงเหลือ <b class="mono">${baht(sum(l.filter(i=>!i.paid)))}</b></span></div></div>
+  ${advisorHtml(g)}<div class="card">${l.map(rowHtml).join('')}</div>
+  <button class="btn btn-add gadd" data-gadd>+ เพิ่มในกลุ่มนี้</button>`;
+}
+function homePage(groups){
+  const p=prio();
+  const pc=p.length?`<div class="pcard"><div class="ph">ควรจ่ายก่อน</div>${p.map((x,k)=>`<button class="prow" data-open="${esc(x.i.group||'ทั่วไป')}"><span class="pn">${k+1}</span><span class="pm"><b>${esc(x.i.name)}</b><span class="why">${x.why.join(' · ')}</span></span><span class="mono pa">${baht(x.i.amount)}</span></button>`).join('')}<div class="pnote">เรียงตามกฎทั่วไป (ค้าง / ใกล้กำหนด / บิลจำเป็น / ใกล้ผ่อนจบ) ไม่ใช่คำแนะนำการเงินเฉพาะตัว</div></div>`:'';
+  const names=Object.keys(groups);
+  const tiles=names.map(g=>{ const l=groups[g], paid=l.filter(i=>i.paid).length;
+    return `<button class="tile" data-open="${esc(g)}"><div class="trow">${FOLDER}${tagFor(l)}</div><div class="tn">${esc(g)}</div><div class="mono ta">${baht(sum(l))}</div><div class="bar"><i style="width:${Math.round(paid/l.length*100)}%"></i></div><div class="ts">จ่ายแล้ว ${paid}/${l.length}</div></button>`; }).join('');
+  return `${pc}<div class="sec">กลุ่ม<span>${names.length} กลุ่ม · แตะเพื่อเปิด</span></div><div class="tgrid">${tiles}</div>`;
+}
 function render(){
   monthLabel();
-  const total = items.reduce((s,i)=>s+Number(i.amount||0),0);
-  const paidItems = items.filter(i=>i.paid);
-  const remain = items.filter(i=>!i.paid).reduce((s,i)=>s+Number(i.amount||0),0);
-  document.getElementById('totalAmt').textContent = baht(total);
-  document.getElementById('remainAmt').textContent = baht(remain);
-  document.getElementById('paidCount').textContent = paidItems.length+'/'+items.length;
-
-  const groupsEl = document.getElementById('groups');
-  if(items.length===0){
-    groupsEl.innerHTML = '<div class="empty">ยังไม่มีรายการ<br>กด "+ เพิ่มรายการ" เพื่อเริ่มบันทึกบิลแรกของคุณ</div>';
-    return;
-  }
-  const groups = {};
-  items.forEach(i=>{ const g=i.group||'ทั่วไป'; (groups[g]=groups[g]||[]).push(i); });
-
-  groupsEl.innerHTML = Object.keys(groups).map(g=>{
-    const list = groups[g];
-    const subtotal = list.reduce((s,i)=>s+Number(i.amount||0),0);
-    const rows = list.map(i=>{
-      const badge = (i.total) ? `<span class="badge">${i.current||0}/${i.total}</span>` : '';
-      return `<div class="row ${i.paid?'ispaid':''}">
-        <button class="chk ${i.paid?'on':''}" data-toggle="${i.id}" aria-label="จ่ายแล้ว"></button>
-        <div class="rowmain">
-          <div class="name">${escapeHtml(i.name)} ${badge}</div>
-          ${i.note?`<div class="note">${escapeHtml(i.note)}</div>`:''}
-        </div>
-        <div class="amount">${baht(i.amount)}</div>
-        <button class="edit" data-edit="${i.id}" aria-label="แก้ไข">✎</button>
-      </div>`;
-    }).join('');
-    return `<div class="group"><h2>${escapeHtml(g)} <span>${baht(subtotal)}</span></h2><div class="card">${rows}</div></div>`;
-  }).join('');
+  const total=sum(items), remain=sum(items.filter(i=>!i.paid));
+  document.getElementById('totalAmt').textContent=baht(total);
+  document.getElementById('remainAmt').textContent=baht(remain);
+  document.getElementById('paidCount').textContent=items.filter(i=>i.paid).length+'/'+items.length;
+  const inc=+fin.income||0, rs=document.getElementById('ratioStat'), rv=document.getElementById('ratioVal');
+  if(inc>0){ const pr=Math.round(total/inc*100); rs.style.display=''; rv.textContent=pr+'%'; rv.className=pr<=40?'':pr<=50?'warnv':'highv'; } else rs.style.display='none';
+  const groups=groupMap(); if(view&&!groups[view]) view=null;
+  document.getElementById('cover').style.display=view?'none':'';
+  document.getElementById('groups').innerHTML = !items.length
+    ? '<div class="empty">ยังไม่มีรายการ<br>กด "+ เพิ่มรายการ" เพื่อเริ่มบันทึกบิลแรกของคุณ</div>'
+    : view ? groupPage(view,groups[view]) : homePage(groups);
+}
+function dueInfo(i){
+  if(!i.due) return null;
+  if(i.paid) return {cls:'ok',text:'ครบกำหนดวันที่ '+i.due};
+  const t=new Date(), y=t.getFullYear(), m=t.getMonth(), today=new Date(y,m,t.getDate());
+  const at=(mm)=>new Date(y,mm,Math.min(i.due,new Date(y,mm+1,0).getDate()));
+  let diff=Math.round((at(m)-today)/864e5);
+  if(diff<0 && diff>=-7) return {cls:'late',text:'เลยกำหนด '+(-diff)+' วัน'};
+  if(diff<-7) diff=Math.round((at(m+1)-today)/864e5);
+  if(diff===0) return {cls:'soon',text:'ครบกำหนดวันนี้'};
+  if(diff<=3) return {cls:'soon',text:'อีก '+diff+' วัน (วันที่ '+i.due+')'};
+  return {cls:'ok',text:'ครบกำหนดวันที่ '+i.due};
+}
+function metaLine(i){
+  const b=[];
+  if(i.carry && !i.paid) b.push('<span class="due late">ค้างจากเดือนก่อน</span>');
+  const d=dueInfo(i); if(d) b.push(`<span class="due ${d.cls}">${d.text}</span>`);
+  if(i.note) b.push(escapeHtml(i.note));
+  return b.length?`<div class="note">${b.join(' · ')}</div>`:'';
 }
 function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -260,7 +377,11 @@ document.getElementById('groups').addEventListener('click', e=>{
   const t = e.target.closest('[data-toggle]');
   if(t){ const it=items.find(i=>i.id===t.dataset.toggle); it.paid=!it.paid; save(); render(); return; }
   const ed = e.target.closest('[data-edit]');
-  if(ed){ openSheet(items.find(i=>i.id===ed.dataset.edit)); }
+  if(ed){ openSheet(items.find(i=>i.id===ed.dataset.edit)); return; }
+  const op=e.target.closest('[data-open]'); if(op){ view=op.dataset.open; render(); scrollTo(0,0); return; }
+  if(e.target.closest('[data-back]')){ view=null; render(); scrollTo(0,0); return; }
+  if(e.target.closest('[data-gadd]')){ presetGroup=view; openSheet(null); return; }
+  if(e.target.closest('[data-fin]')){ openFin(); }
 });
 
 function refreshGroupList(){
@@ -276,16 +397,20 @@ document.getElementById('groupChips').addEventListener('click', e=>{
   document.getElementById('fGroup').value = b.dataset.chip;
   refreshGroupList();
 });
-function openSheet(item){
-  editId = item ? item.id : null;
-  document.getElementById('sheetTitle').textContent = item ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
+const LGKEY='passbook_lastgroup_v1';
+function openSheet(item, asNew){
+  editId = (item && !asNew) ? item.id : null;
+  document.getElementById('sheetTitle').firstChild.textContent = asNew ? 'เพิ่มรายการ (ทำซ้ำ)' : item ? 'แก้ไขรายการ' : 'เพิ่มรายการ';
   document.getElementById('fName').value = item?.name || '';
-  document.getElementById('fGroup').value = item?.group || '';
+  document.getElementById('fGroup').value = item ? (item.group||'') : (presetGroup||localStorage.getItem(LGKEY)||'');
+  document.getElementById('fDue').value = item?.due || '';
+  document.getElementById('fMust').checked = !!item?.must; presetGroup='';
   document.getElementById('fAmount').value = item?.amount || '';
   document.getElementById('fCurrent').value = item?.current || '';
   document.getElementById('fTotal').value = item?.total || '';
   document.getElementById('fNote').value = item?.note || '';
-  document.getElementById('btnDel').style.display = item ? 'block' : 'none';
+  document.getElementById('btnDel').style.display = editId ? 'block' : 'none';
+  document.getElementById('btnDup').style.display = editId ? 'block' : 'none';
   setTimeout(refreshGroupList, 0);
   document.getElementById('sheetBg').classList.add('open');
 }
@@ -429,8 +554,11 @@ document.getElementById('btnSave').onclick = ()=>{
     amount: parseFloat(document.getElementById('fAmount').value)||0,
     current: document.getElementById('fCurrent').value ? parseInt(document.getElementById('fCurrent').value) : null,
     total: document.getElementById('fTotal').value ? parseInt(document.getElementById('fTotal').value) : null,
+    due: document.getElementById('fDue').value ? Math.min(31,Math.max(1,parseInt(document.getElementById('fDue').value))) : null,
+    must: document.getElementById('fMust').checked,
     note: document.getElementById('fNote').value.trim(),
   };
+  if(data.group) localStorage.setItem(LGKEY, data.group);
   if(editId){
     const it = items.find(i=>i.id===editId);
     Object.assign(it, data);
@@ -440,15 +568,31 @@ document.getElementById('btnSave').onclick = ()=>{
   save(); render(); closeSheet();
 };
 document.getElementById('btnDel').onclick = ()=>{
-  if(confirm('ลบรายการนี้เลยไหม?')){ items = items.filter(i=>i.id!==editId); save(); render(); closeSheet(); }
+  const idx=items.findIndex(i=>i.id===editId); if(idx<0) return;
+  const removed=items.splice(idx,1)[0]; save(); render(); closeSheet();
+  toastUndo('ลบรายการแล้ว',()=>{ items.splice(Math.min(idx,items.length),0,removed); save(); render(); });
+};
+document.getElementById('btnDup').onclick = ()=>{
+  const src=items.find(i=>i.id===editId); if(!src) return;
+  openSheet(src,true);
+  setTimeout(()=>document.getElementById('fName').focus(),50);
 };
 
 let toastTimer;
 function toast(msg){
   const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
+  el.textContent = msg; el.classList.remove('act'); el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>el.classList.remove('show'), 3200);
+}
+
+function toastUndo(msg,onUndo){
+  const el=document.getElementById('toast'); el.textContent='';
+  const s=document.createElement('span'); s.textContent=msg;
+  const b=document.createElement('button'); b.textContent='เลิกทำ';
+  b.onclick=()=>{ onUndo(); el.classList.remove('show','act'); };
+  el.append(s,b); el.classList.add('show','act');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show','act'),6000);
 }
 
 document.getElementById('btnClose').onclick = ()=>{
@@ -466,18 +610,32 @@ document.getElementById('btnClose').onclick = ()=>{
   saveHistory();
   const finished = [];
   items = items.filter(i=>{
-    if(!i.paid) return true;
+    if(!i.paid){ i.carry=true; return true; }
     if(i.total){
       i.current = (i.current||0) + 1;
       if(i.current > i.total){ finished.push(i.name); return false; }
     }
-    i.paid = false;
+    i.paid = false; i.carry = false;
     return true;
   });
   save(); render();
   toast(finished.length ? `ปิดรอบเรียบร้อย ✅ ผ่อนครบแล้ว: ${finished.join(', ')}` : 'ปิดรอบเดือนนี้เรียบร้อย ✅');
 };
 
+function openFin(){
+  document.getElementById('fFinCash').value=fin.cash||''; document.getElementById('fFinBuffer').value=fin.buffer||''; document.getElementById('fFinIncome').value=fin.income||'';
+  document.getElementById('finCards').innerHTML=Object.keys(groupMap()).map(g=>{ const c=fin.cards[g]||{};
+    return `<label style="font-size:12.5px;color:var(--ink-soft)">${esc(g)}</label><div class="field split"><div><input data-fg="${esc(g)}" data-k="full" type="number" inputmode="decimal" placeholder="ยอดเต็ม" value="${c.full||''}"></div><div><input data-fg="${esc(g)}" data-k="min" type="number" inputmode="decimal" placeholder="ขั้นต่ำ" value="${c.min||''}"></div></div>`; }).join('');
+  document.getElementById('finBg').classList.add('open');
+}
+document.getElementById('btnFin').onclick=openFin;
+document.getElementById('btnFinClose').onclick=()=>document.getElementById('finBg').classList.remove('open');
+document.getElementById('finBg').onclick=e=>{ if(e.target.id==='finBg') document.getElementById('finBg').classList.remove('open'); };
+document.getElementById('btnFinSave').onclick=()=>{
+  fin.cash=parseFloat(document.getElementById('fFinCash').value)||0; fin.buffer=parseFloat(document.getElementById('fFinBuffer').value)||0; fin.income=parseFloat(document.getElementById('fFinIncome').value)||0;
+  fin.cards={}; document.querySelectorAll('#finCards input').forEach(inp=>{ const g=inp.dataset.fg; (fin.cards[g]=fin.cards[g]||{})[inp.dataset.k]=parseFloat(inp.value)||0; });
+  localStorage.setItem(FKEY,JSON.stringify(fin)); render(); document.getElementById('finBg').classList.remove('open'); toast('บันทึกแล้ว (เก็บในเครื่องนี้)');
+};
 render(); renderSyncUI(); sync();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) sync(); });
 addEventListener('online',()=>sync());
